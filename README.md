@@ -38,7 +38,8 @@ More detail: [`DESIGN.md`](DESIGN.md) (architecture, data model, workflows, conc
   stock movement.
 - **Pallet details page**: the full record plus its movement history.
 - **Dashboard**: live capacity, occupied/free counts and percentages, and recent movements.
-- **Shuttle status**: identifier, status and battery, stored in the database. Admins can edit them.
+- **Shuttle status**: identifier, status and battery, stored in the database and visible to every role (read-only
+  for auditors and technicians). Only admins can edit them.
 - **Auditor dashboard**: current statistics, the pallet list, and seven-day occupancy and free-capacity charts, with a
   table view.
 - **User management** (admin): create users, assign roles, set or reset passwords, and deactivate or reactivate users.
@@ -49,8 +50,8 @@ More detail: [`DESIGN.md`](DESIGN.md) (architecture, data model, workflows, conc
 | Role | Warehouse & pallets | Load / unload | Shuttle | Auditor dashboard | User admin |
 |---|---|---|---|---|---|
 | Admin | ✔ | ✔ | ✔ (edit) | ✔ | ✔ |
-| Auditor | ✔ (read-only) | ✘ | ✘ | ✔ | ✘ |
-| Technician | ✔ | ✔ | ✔ (view) | ✘ | ✘ |
+| Auditor | ✔ (read-only) | ✘ | ✔ (read-only) | ✔ | ✘ |
+| Technician | ✔ | ✔ | ✔ (read-only) | ✘ | ✘ |
 
 ---
 
@@ -93,7 +94,8 @@ npm start            # serves the UI on http://127.0.0.1:5173
 | `PLAYWRIGHT_JSON_OUTPUT_FILE` | `test-results/results.json` | tests | Where the full JSON report is written. |
 
 If the UI runs on a different origin, add it to the backend's `CORS_ALLOWED_ORIGINS`.
-`.env.example` lists every variable with placeholder values only.
+`.env.example` lists every variable with placeholder values only. Passwords (demo accounts and users created in the
+app) must be **12–128 characters with no whitespace**, and each demo account needs its own password.
 
 Other scripts: `npm run build` (type-check and production build to `dist/`), `npm run preview`, `npm run typecheck`,
 and `npm run test:install` (installs Chromium by hand).
@@ -124,7 +126,7 @@ npm test
 | `auth.spec.ts` | Login for all three roles, wrong password, redirect to login, sign-out |
 | `warehouse.spec.ts` | 25 cells, A1 transfer point, text and colour indicators, pallet info on selection, pallet details page |
 | `stock.spec.ts` | Loading, unloading with confirmation, statistics update, duplicate rejection, occupied-location rejection (race with another session), invalid input (UI + API) |
-| `roles.spec.ts` | Auditor read-only UI and API 403s; technician restrictions and shuttle access |
+| `roles.spec.ts` | Auditor read-only UI (incl. read-only shuttle) and API 403s; technician restrictions and shuttle access |
 | `admin.spec.ts` | Create user → role change → password reset → deactivate (verified by signing in as that user); shuttle edit persists |
 | `dashboard.spec.ts` | Auditor statistics match the API, 7-day charts and table, cross-session update within 5 s |
 
@@ -133,7 +135,7 @@ npm test
 | Suite | Command | Result |
 |---|---|---|
 | Playwright (Chromium) | `npm test` | **18 passed, 0 failed, 0 skipped** (local run, ≈ 1 min) |
-| Backend unit/integration | `python manage.py test` | **33 passed** on SQLite and on PostgreSQL 19 |
+| Backend unit/integration | `python manage.py test` | **34 passed** (SQLite) |
 
 ---
 

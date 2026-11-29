@@ -90,10 +90,14 @@ navigation and buttons, and `RequirePermission` routes forbidden pages to `/unau
 |---|---|---|---|
 | View warehouse, inspect pallets, dashboard | ✔ | ✔ | ✔ |
 | Load / unload | ✔ | ✘ | ✔ |
-| View shuttle | ✔ | ✘ | ✔ |
+| View shuttle (read-only) | ✔ | ✔ | ✔ |
 | Edit shuttle | ✔ | ✘ | ✘ |
 | Auditor dashboard (history) | ✔ | ✔ | ✘ |
 | Create users, set passwords, assign roles, deactivate | ✔ | ✘ | ✘ |
+
+Passwords follow one policy everywhere (`accounts/validators.py`): **12–128 characters, no whitespace**, applied to
+users created or reset through the API (together with Django's common-password and numeric-only checks) and to the
+three `EVAL_*` passwords read by `seed_demo`, which also requires the three to differ.
 
 Safeguards: an admin cannot deactivate or demote their own account, and there must always be at least one active
 admin. Deactivating a user or resetting their password deletes their tokens, which signs them out at their next
@@ -188,7 +192,7 @@ it.
   pallet labels (EAN-13, SSCC-18, internal codes) vary.
 - A pallet number may be reused after its pallet leaves the warehouse.
 - A single shuttle exists. Its battery and status are set by admins; it is not simulated.
-- "Auditor" has no shuttle access because the brief lists shuttle access only for admin and technician.
+- Shuttle status is visible to all three roles; only admins can change it.
 - Days are UTC calendar days.
 
 ## 11. Trade-offs

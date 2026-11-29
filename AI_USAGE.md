@@ -61,13 +61,19 @@ These were found by the tests or by inspecting the UI, then fixed:
 - Mobile layout fixes: the state label overflowed narrow grid cells, and the role badge was truncated in the header.
   A side-panel button label was also truncated at desktop width.
 
+- After the first delivery the developer reported two requirement gaps, which were then fixed:
+  - **Auditors must see shuttle status (read-only).** The first version had wrongly denied it.
+  - **Passwords must be 12–128 characters with no whitespace.** This is now enforced in the API and in `seed_demo`.
+
+  The backend tests went from 33 to 34. Backend tests and the Playwright suite were re-run and pass.
+
 ## Remaining uncertainties
 
 - **The original assignment document was not found** in the workspace, Downloads or Google Drive. The implementation
   follows the requirement list in the developer's prompt. Any requirement that appears only in the original document
   may be missing.
 - Some details were not specified and are documented as assumptions in `DESIGN.md` §10: the exact barcode format,
-  whether pallet numbers may be reused, and that auditors have no shuttle access.
+  and whether pallet numbers may be reused.
 - The Render deployment can only be verified after the account owner authorises it. The README states the deployment
   status explicitly instead of assuming success.
 - The test suites prove the behaviour they exercise. They are not a security audit.

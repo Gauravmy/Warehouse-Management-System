@@ -39,10 +39,15 @@ export function ShuttlePage() {
       <Stack gap="lg">
         {data?.map((s) => (
           <Grid key={s.id} gutter="lg">
-            <Grid.Col span={{ base: 12, md: can("manage_users") ? 7 : 12 }}>
+            <Grid.Col span={{ base: 12, md: can("manage_shuttle") ? 7 : 12 }}>
               <ShuttleCard shuttle={s} />
+              {!can("manage_shuttle") && (
+                <Text size="xs" c="dimmed" mt="xs" data-testid="shuttle-readonly-note">
+                  Read-only: only administrators can change the shuttle status or battery value.
+                </Text>
+              )}
             </Grid.Col>
-            {can("manage_users") && (
+            {can("manage_shuttle") && (
               <Grid.Col span={{ base: 12, md: 5 }}>
                 <ShuttleEditor shuttle={s} onSaved={refresh} />
               </Grid.Col>

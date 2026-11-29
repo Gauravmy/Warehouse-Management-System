@@ -35,3 +35,11 @@ export const rules = {
   barcode: /^[A-Za-z0-9-]{6,32}$/,
   maxQuantity: 100000,
 };
+
+/** Password policy shared with the API: 12-128 characters, no whitespace. */
+export function passwordError(password: string): string | null {
+  if (password.length < 12) return "Password must be at least 12 characters.";
+  if (password.length > 128) return "Password must be at most 128 characters.";
+  if (/\s/.test(password)) return "Password must not contain spaces or other whitespace.";
+  return null;
+}

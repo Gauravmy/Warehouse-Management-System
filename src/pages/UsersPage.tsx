@@ -22,7 +22,7 @@ import { ApiError, api } from "../api/client";
 import type { Role, User } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { PageHeader } from "../components/PageHeader";
-import { formatDateTime, roleLabel } from "../lib/format";
+import { formatDateTime, passwordError, roleLabel } from "../lib/format";
 
 const ROLE_OPTIONS = (["ADMIN", "AUDITOR", "TECHNICIAN"] as Role[]).map((r) => ({ value: r, label: roleLabel[r] }));
 
@@ -239,7 +239,8 @@ function CreateUserModal({ opened, onClose, onCreated }: { opened: boolean; onCl
     const found: Record<string, string> = {};
     if (!values.username.trim()) found.username = "Username is required.";
     else if (!/^[\w.@+-]{1,150}$/.test(values.username.trim())) found.username = "Letters, digits and @ . + - _ only.";
-    if (values.password.length < 8) found.password = "Password must be at least 8 characters.";
+    const pwError = passwordError(values.password);
+    if (pwError) found.password = pwError;
     if (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) found.email = "Enter a valid email.";
     setErrors(found);
     if (Object.keys(found).length) return;
@@ -280,7 +281,7 @@ function CreateUserModal({ opened, onClose, onCreated }: { opened: boolean; onCl
           <TextInput label="Email" type="email" value={values.email} onChange={(e) => set("email")(e.currentTarget.value)} error={errors.email} />
           <PasswordInput
             label="Initial password"
-            description="At least 8 characters; not purely numeric or a common password."
+            description="12-128 characters, no spaces; not purely numeric or a common password."
             required
             value={values.password}
             onChange={(e) => set("password")(e.currentTarget.value)}
@@ -314,8 +315,9 @@ function SetPasswordModal({ user, onClose }: { user: User | null; onClose: () =>
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    const pwError = passwordError(password);
+    if (pwError) {
+      setError(pwError);
       return;
     }
     setSaving(true);
@@ -347,7 +349,7 @@ function SetPasswordModal({ user, onClose }: { user: User | null; onClose: () =>
             data-autofocus
           />
           <Text size="xs" c="dimmed">
-            Existing sessions of this user are signed out.
+            12-128 characters, no spaces. Existing sessions of this user are signed out.
           </Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>

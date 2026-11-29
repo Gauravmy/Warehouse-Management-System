@@ -5,6 +5,7 @@ export interface Permissions {
   inspect_pallets: boolean;
   operate_stock: boolean;
   view_shuttle: boolean;
+  manage_shuttle: boolean;
   view_auditor_dashboard: boolean;
   manage_users: boolean;
 }
