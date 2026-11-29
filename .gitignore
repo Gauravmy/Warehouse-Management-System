@@ -17,3 +17,9 @@ playwright/.cache/
 .DS_Store
 *.log
 node_modules/.tmp/
+
+# Local secret files (never commit)
+*.local.*
+*.local.env
+HOSTED_DEMO_CREDENTIALS*
+RENDER_ENV_IMPORT*
