@@ -67,6 +67,28 @@ These were found by the tests or by inspecting the UI, then fixed:
 
   The backend tests went from 33 to 34. Backend tests and the Playwright suite were re-run and pass.
 
+## Deployment (Render)
+
+Claude Code also prepared and drove the deployment, using the developer's signed-in Render session in the Claude
+desktop app's built-in browser:
+
+- It wrote `render.yaml` (API, static frontend and PostgreSQL, all on free plans) and applied it as a Blueprint from
+  the public repository URL.
+- It read the deploy logs and diagnosed the failures. Build, migrations and the PostgreSQL connection worked from the
+  first deploy. `seed_demo` refused to start because the demo passwords entered in the dashboard were too short and
+  later identical; its password checks were working as intended.
+- Code changes this led to: `seed_demo` trims surrounding whitespace and names the offending variables (lengths
+  only, never values) in its errors.
+- It regenerated three distinct 24-character passwords into a local file outside both repositories.
+- **The developer, not the AI, entered the password values into Render.** The AI tooling is not permitted to type
+  secrets into websites, so the developer imported the file through Render's "Import from .env" dialog. The AI
+  checked only key names, lengths and distinctness inside the page, then saved and deployed.
+- It verified the deployment through the logs (accounts and 6 pallets created; nothing duplicated after a restart),
+  the public health endpoint, CORS from the live frontend's origin, the browser console and direct page loads.
+- **Signed-in tests on the hosted site** have to be run by the developer, for the same reason: the AI does not sign
+  in to non-local sites with passwords. A runner script kept outside the repositories loads the credentials locally
+  and runs the Playwright suite against the live URLs.
+
 ## Remaining uncertainties
 
 - **The original assignment document was not found** in the workspace, Downloads or Google Drive. The implementation
@@ -74,6 +96,6 @@ These were found by the tests or by inspecting the UI, then fixed:
   may be missing.
 - Some details were not specified and are documented as assumptions in `DESIGN.md` §10: the exact barcode format,
   and whether pallet numbers may be reused.
-- The Render deployment can only be verified after the account owner authorises it. The README states the deployment
-  status explicitly instead of assuming success.
+- Role-based behaviour is covered by the backend tests and by the Playwright suite against local servers. On the
+  hosted site, the checks the AI ran are the ones that need no sign-in (listed in the README).
 - The test suites prove the behaviour they exercise. They are not a security audit.

@@ -10,18 +10,21 @@ manage users. The UI refreshes every 2.5 seconds, so changes from other sessions
 | Frontend (this repo) | https://github.com/Gauravmy/Warehouse-Management-System | React 18, TypeScript, Vite 6, Mantine 7, Recharts, Playwright |
 | Backend API | https://github.com/Gauravmy/warehouse-management-api- | Python 3.11, Django 5.1, Django REST Framework, SQLite / PostgreSQL |
 
-**Hosted demo** (status: _deployment pending – see below; this table is updated once verified_)
+**Hosted demo** (live on Render's free plan, deployed and verified 30 Nov 2026)
 
-| | URL |
-|---|---|
-| Frontend | https://gauravmy-wms-ui.onrender.com |
-| Login | https://gauravmy-wms-ui.onrender.com/login |
-| API | https://gauravmy-wms-api.onrender.com |
-| API health | https://gauravmy-wms-api.onrender.com/api/health/ |
+| | URL | Render service |
+|---|---|---|
+| Frontend | https://gauravmy-wms-ui.onrender.com | `gauravmy-wms-ui` (static site) |
+| Login | https://gauravmy-wms-ui.onrender.com/login | |
+| API | https://gauravmy-wms-api.onrender.com | `gauravmy-wms-api` (Python web service, gunicorn) |
+| API health | https://gauravmy-wms-api.onrender.com/api/health/ | returns `{"status":"ok","database":"ok","database_engine":"postgresql"}` |
+| Database | – | `gauravmy-wms-db` (Render PostgreSQL, free) |
 
-Hosted on Render's free plan: the API sleeps after 15 minutes without traffic, so the **first request can take
-about a minute** while it wakes up. Demo usernames are `admin`, `auditor` and `technician`; the hosted passwords are
-shared privately with the reviewers and are not in this repository.
+Demo usernames are `admin`, `auditor` and `technician`. Each has its own password; the hosted passwords are shared
+privately with the reviewers and are never stored in this repository.
+
+The API sleeps after 15 minutes without traffic, so the **first request after a pause can take about a minute** while
+it wakes up. The login page loads immediately; signing in waits until the API is awake.
 
 More detail: [`DESIGN.md`](DESIGN.md) (architecture, data model, workflows, concurrency, history definition) and
 [`AI_USAGE.md`](AI_USAGE.md) (how AI tools were used).
@@ -134,8 +137,27 @@ npm test
 
 | Suite | Command | Result |
 |---|---|---|
-| Playwright (Chromium) | `npm test` | **18 passed, 0 failed, 0 skipped** (local run, ≈ 1 min) |
-| Backend unit/integration | `python manage.py test` | **34 passed** (SQLite) |
+| Playwright (Chromium) | `npm test` | **18 passed, 0 failed, 0 skipped** against local servers (≈ 1 min); also 18/18 twice in a row from fresh clones with a custom `SQLITE_PATH`, custom ports and `PLAYWRIGHT_JSON_OUTPUT_FILE` |
+| Backend unit/integration | `python manage.py test` | **35 passed** (SQLite); an earlier 33-test version also passed on PostgreSQL 19 |
+| Frontend type-check + build | `npm run build` | passes |
+
+**Hosted deployment checks** (run against the live URLs, without signing in):
+
+- The deploy log shows the database migrated and `seed_demo` creating the three demo accounts and 6 sample pallets,
+  then gunicorn starting.
+- After a service restart the seed reported "updated" for the accounts and "0 created" for pallets and history. The
+  data persisted in PostgreSQL and nothing was duplicated.
+- `/api/health/` returns 200 on PostgreSQL. Every protected endpoint returns 401 without a token, and a wrong login
+  returns 401 "Invalid username or password."
+- CORS allows exactly the frontend origin. Calls made from a browser on the live frontend can read the API's responses.
+- `DEBUG` is off (an unknown URL returns a plain 404 page), and the security headers are present.
+- Opening `/warehouse` directly serves the app. The browser console is clean, and the login page fits a 375 px
+  screen.
+
+To run the Playwright suite against the hosted site, set `UI_BASE_URL=https://gauravmy-wms-ui.onrender.com`,
+`API_BASE_URL=https://gauravmy-wms-api.onrender.com` and the six `EVAL_*` variables, then run `npm test`. Wake the API
+first with one request to `/api/health/`. The suite uses unique `E2E-…` pallets and unloads them, restores the
+shuttle value it edits, and leaves only movement history and deactivated `e2e-…` test users behind.
 
 ---
 
@@ -148,8 +170,10 @@ npm test
   cost of a little constant traffic.
 - Days before the system was in use show **synthetic** history (marked as such in the API and UI). See
   `DESIGN.md` § Historical chart definition.
-- Hosted on free plans: the API cold-starts after 15 minutes idle, and Render's free PostgreSQL instance expires
-  30 days after creation, which is after the required availability window.
+- Hosted on free plans: the API cold-starts after 15 minutes idle. Render's free PostgreSQL instance expires 30 days
+  after creation (created 30 Nov 2026), which is after the required availability window.
+- Render deploys from the public repository URLs, so a push does not redeploy automatically. Redeploys are started
+  manually from the Render dashboard.
 - The auth token is kept in `localStorage`. That is acceptable for this demo, but an HttpOnly cookie session would
   be more resistant to XSS.
 - The original assignment document was not available in the development workspace. The implementation follows the
